@@ -1,10 +1,12 @@
 package com.example.webflux.controller
 
 import com.example.webflux.model.OrderInfo
+import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.server.ResponseStatusException
 import reactor.core.publisher.Mono
 
 
@@ -22,5 +24,11 @@ class OrderController {
     @GetMapping("/{id}")
     fun getOrder(@PathVariable id: Long): Mono<OrderInfo> =
         Mono.justOrEmpty(orders[id])
-            .switchIfEmpty(Mono.error(NoSuchElementException("Заказ с id=$id не найден")))
+            .switchIfEmpty(
+                Mono.error(
+                    ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Заказ с id=$id не найден"
+                    )
+                )
+            )
 }
