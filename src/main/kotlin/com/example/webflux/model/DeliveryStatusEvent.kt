@@ -1,4 +1,4 @@
-package com.example.webfluxdelivery.model
+package com.example.webflux.model
 
 import java.time.Instant
 

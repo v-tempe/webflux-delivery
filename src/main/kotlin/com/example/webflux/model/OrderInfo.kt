@@ -1,4 +1,4 @@
-package com.example.webfluxdelivery.model
+package com.example.webflux.model
 
 
 data class OrderInfo(
