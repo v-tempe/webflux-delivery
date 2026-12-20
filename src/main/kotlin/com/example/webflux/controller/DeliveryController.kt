@@ -1,8 +1,12 @@
 package com.example.webflux.controller
 
 import com.example.webflux.model.Delivery
+import com.example.webflux.model.DeliveryStatusEvent
+import com.example.webflux.service.DeliveryEventService
 import com.example.webflux.service.DeliveryService
 import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
+import org.springframework.http.codec.ServerSentEvent
 import org.springframework.web.bind.annotation.*
 import reactor.core.publisher.Flux
 import reactor.core.publisher.Mono
@@ -11,7 +15,8 @@ import reactor.core.publisher.Mono
 @RestController
 @RequestMapping("/api/deliveries")
 class DeliveryController(
-    private val service: DeliveryService
+    private val service: DeliveryService,
+    private val eventService: DeliveryEventService,
 ) {
 
     @GetMapping
@@ -31,4 +36,14 @@ class DeliveryController(
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun delete(@PathVariable id: Long): Mono<Void> = service.delete(id)
+
+    @GetMapping("/{id}/stream", produces = [MediaType.TEXT_EVENT_STREAM_VALUE])
+    fun streamStatuses(@PathVariable id: Long): Flux<ServerSentEvent<DeliveryStatusEvent>> =
+        eventService.streamStatuses(id)
+            .map { event ->
+                ServerSentEvent.builder(event)
+                    .event("status")
+                    .id("${event.deliveryId}-${event.status}")
+                    .build()
+            }
 }
