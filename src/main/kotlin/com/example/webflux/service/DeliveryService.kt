@@ -87,4 +87,31 @@ class DeliveryService(
                         )
                     }
             }
+
+    /**
+     * Реактивный конвейер: filter → map → flatMap → onErrorResume.
+     * Возвращает поток обогащённых доставок.
+     */
+    fun findEnriched(status: DeliveryStatus?): Flux<DeliveryWithOrder> =
+        repository.findAll()
+            .filter { delivery -> status == null || delivery.status == status }
+            .map { delivery ->
+                // map: добавляем признак «срочная» — для наглядности
+                delivery.copy(
+                    address = if (delivery.orderId >= 200) "[СРОЧНАЯ] ${delivery.address}" else delivery.address
+                )
+            }
+            .flatMap { delivery ->
+                orderClient.getOrder(delivery.orderId)
+                    .map { order -> DeliveryWithOrder(delivery, order) }
+                    .onErrorResume { ex ->
+                        Mono.just(
+                            DeliveryWithOrder(
+                                delivery = delivery,
+                                order = null,
+                                orderError = ex.message ?: ex.javaClass.simpleName
+                            )
+                        )
+                    }
+            }
 }

@@ -1,6 +1,7 @@
 package com.example.webflux.controller
 
 import com.example.webflux.model.Delivery
+import com.example.webflux.model.DeliveryStatus
 import com.example.webflux.model.DeliveryStatusEvent
 import com.example.webflux.model.DeliveryWithOrder
 import com.example.webflux.service.DeliveryEventService
@@ -51,4 +52,10 @@ class DeliveryController(
     @GetMapping("/{id}/with-order")
     fun getByIdWithOrder(@PathVariable id: Long): Mono<DeliveryWithOrder> =
         service.findByIdWithOrder(id)
+
+    @GetMapping("/enriched")
+    fun getEnriched(
+        @RequestParam(required = false) status: DeliveryStatus?
+    ): Flux<DeliveryWithOrder> =
+        service.findEnriched(status)
 }
