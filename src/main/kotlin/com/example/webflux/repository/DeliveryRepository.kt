@@ -1,7 +1,7 @@
-package com.example.webfluxdelivery.repository
+package com.example.webflux.repository
 
-import com.example.webfluxdelivery.model.Delivery
-import com.example.webfluxdelivery.model.DeliveryStatus
+import com.example.webflux.model.Delivery
+import com.example.webflux.model.DeliveryStatus
 import org.springframework.stereotype.Repository
 import reactor.core.publisher.Flux
 import reactor.core.publisher.Mono
