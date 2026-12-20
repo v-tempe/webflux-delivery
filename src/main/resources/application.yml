@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: webflux-delivery
+
+
+server:
+  port: 8080
+
+
+logging:
+  level:
+    com.example.webfluxdelivery: DEBUG
+    org.springframework.web.reactive: INFO
