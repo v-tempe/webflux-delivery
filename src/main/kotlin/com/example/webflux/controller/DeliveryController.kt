@@ -2,6 +2,7 @@ package com.example.webflux.controller
 
 import com.example.webflux.model.Delivery
 import com.example.webflux.model.DeliveryStatusEvent
+import com.example.webflux.model.DeliveryWithOrder
 import com.example.webflux.service.DeliveryEventService
 import com.example.webflux.service.DeliveryService
 import org.springframework.http.HttpStatus
@@ -46,4 +47,8 @@ class DeliveryController(
                     .id("${event.deliveryId}-${event.status}")
                     .build()
             }
+
+    @GetMapping("/{id}/with-order")
+    fun getByIdWithOrder(@PathVariable id: Long): Mono<DeliveryWithOrder> =
+        service.findByIdWithOrder(id)
 }

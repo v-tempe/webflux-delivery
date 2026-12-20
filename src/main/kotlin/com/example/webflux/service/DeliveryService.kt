@@ -1,9 +1,11 @@
 package com.example.webflux.service
 
+import com.example.webflux.client.OrderClient
 import com.example.webflux.exception.DeliveryNotFoundException
 import com.example.webflux.exception.ValidationException
 import com.example.webflux.model.Delivery
 import com.example.webflux.model.DeliveryStatus
+import com.example.webflux.model.DeliveryWithOrder
 import com.example.webflux.repository.DeliveryRepository
 import org.springframework.stereotype.Service
 import reactor.core.publisher.Flux
@@ -12,7 +14,8 @@ import reactor.core.publisher.Mono
 
 @Service
 class DeliveryService(
-    private val repository: DeliveryRepository
+    private val repository: DeliveryRepository,
+    private val orderClient: OrderClient,
 ) {
 
     fun findAll(): Flux<Delivery> =
@@ -62,4 +65,26 @@ class DeliveryService(
     fun updateStatus(id: Long, status: DeliveryStatus): Mono<Delivery> =
         repository.updateStatus(id, status)
             .switchIfEmpty(Mono.error(DeliveryNotFoundException(id)))
+
+    /**
+     * Обогащение доставки данными заказа через WebClient.
+     * flatMap — потому что getOrder возвращает Mono<OrderInfo>.
+     * onErrorResume — fallback при сбое внешнего вызова.
+     */
+    fun findByIdWithOrder(id: Long): Mono<DeliveryWithOrder> =
+        repository.findById(id)
+            .switchIfEmpty(Mono.error(DeliveryNotFoundException(id)))
+            .flatMap { delivery ->
+                orderClient.getOrder(delivery.orderId)
+                    .map { order -> DeliveryWithOrder(delivery, order) }
+                    .onErrorResume { ex ->
+                        Mono.just(
+                            DeliveryWithOrder(
+                                delivery = delivery,
+                                order = null,
+                                orderError = ex.message ?: ex.javaClass.simpleName
+                            )
+                        )
+                    }
+            }
 }
