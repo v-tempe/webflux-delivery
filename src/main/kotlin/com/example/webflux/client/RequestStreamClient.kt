@@ -10,7 +10,7 @@ import org.springframework.web.reactive.function.client.WebClient
 
 @Component
 @Profile("client & request-stream")
-class RequestStream(
+class RequestStreamClient(
     private val webClient: WebClient,
 ) : BaseClient() {
 
